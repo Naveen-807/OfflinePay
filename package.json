@@ -1,0 +1,30 @@
+{
+  "name": "kred",
+  "version": "1.0.0",
+  "description": "KRED - Decentralized SMS-based payment system",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "contracts:deploy": "npm run deploy --workspace=packages/contracts",
+    "backend:dev": "npm run dev --workspace=apps/backend",
+    "backend:start": "npm start --workspace=apps/backend",
+    "agent:start": "cd ai-agent && python agent.py",
+    "demo": "npm run demo --workspace=scripts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/kred.git"
+  },
+  "keywords": [
+    "blockchain",
+    "crypto",
+    "payments",
+    "sms",
+    "defi"
+  ],
+  "author": "KRED Team",
+  "license": "MIT"
+}

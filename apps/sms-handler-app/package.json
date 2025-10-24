@@ -1,0 +1,25 @@
+{
+  "name": "sms-handler-app",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-native": "^0.71.0",
+    "axios": "^1.5.0",
+    "react-native-get-sms-android": "^1.1.0"
+  },
+  "devDependencies": {
+    "expo": "~49.0.0",
+    "@babel/core": "^7.20.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "SMS handler for KRED payment system"
+}
