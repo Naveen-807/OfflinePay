@@ -4,6 +4,7 @@ import crypto from 'crypto';
 export class EntropyService {
   private provider: ethers.JsonRpcProvider;
   private otpHelperContract: ethers.Contract | null = null;
+  private isInitialized = false;
 
   constructor() {
     this.provider = new ethers.JsonRpcProvider(process.env.SEPOLIA_RPC_URL);
@@ -11,6 +12,8 @@ export class EntropyService {
     const OTP_HELPER_ABI = [
       "function requestOtp(bytes32 userRandomNumber) external payable returns (uint64)",
       "function userOtp(address) external view returns (uint256)",
+      "function getFee(address provider) external view returns (uint128)",
+      "event OtpRequested(address indexed user, uint64 sequenceNumber)",
       "event OtpGenerated(address indexed user, uint256 otp)"
     ];
     
@@ -23,32 +26,97 @@ export class EntropyService {
     }
   }
 
+  async initialize() {
+    if (this.isInitialized) return;
+    
+    if (!this.otpHelperContract) {
+      console.log('⚠️  OTP Helper contract not deployed, using demo mode');
+      this.isInitialized = true;
+      return;
+    }
+
+    // Set up event listener for OTP generation
+    this.otpHelperContract.on('OtpGenerated', (user, otp, event) => {
+      console.log(`🎲 OTP Generated for ${user}: ${otp}`);
+    });
+
+    this.isInitialized = true;
+    console.log('✅ Entropy Service initialized with Pyth Entropy');
+  }
+
   async generateOtp(userAddress: string, signerWallet?: ethers.Wallet): Promise<string> {
     console.log(`🎲 Generating OTP for ${userAddress}...`);
     
-    // For demo purposes without deployed contracts, generate a random 6-digit OTP
-    if (!this.otpHelperContract || !signerWallet) {
-      const otp = Math.floor(100000 + Math.random() * 900000).toString();
-      console.log(`✅ OTP Generated (demo): ${otp}`);
-      return otp;
+    if (!this.isInitialized) {
+      await this.initialize();
     }
     
-    // Production code for on-chain OTP generation
-    const userRandomNumber = '0x' + crypto.randomBytes(32).toString('hex');
-    const fee = ethers.parseEther('0.001');
+    // Check if we have real contracts configured
+    if (!this.otpHelperContract || !signerWallet) {
+      console.log('⚠️ OTP Helper contract or signer not configured');
+      throw new Error('OTP generation requires deployed contracts and signer');
+    }
     
-    const contract = this.otpHelperContract.connect(signerWallet);
-    const tx = await contract.requestOtp(userRandomNumber, { value: fee });
-    await tx.wait();
+    try {
+      // Production code for on-chain OTP generation using Pyth Entropy
+      const userRandomNumber = '0x' + crypto.randomBytes(32).toString('hex');
+      
+      // Get the required fee for entropy request
+      const fee = await (this.otpHelperContract as any).getFee(process.env.PYTH_PROVIDER_ADDRESS!);
+      console.log(`💰 Entropy fee: ${ethers.formatEther(fee)} ETH`);
+      
+      // Request OTP from Pyth Entropy
+      const contract = this.otpHelperContract.connect(signerWallet) as any;
+      const tx = await contract.requestOtp(userRandomNumber, { 
+        value: fee,
+        gasLimit: 500000 // Ensure sufficient gas
+      });
+      
+      console.log(`📝 OTP request transaction: ${tx.hash}`);
+      const receipt = await tx.wait();
+      console.log(`✅ OTP request confirmed in block ${receipt?.blockNumber}`);
+      
+      // Wait for the entropy callback to generate OTP
+      console.log('⏳ Waiting for Pyth Entropy callback...');
+      let otp = '0';
+      let attempts = 0;
+      const maxAttempts = 30; // 30 seconds timeout
+      
+      while (otp === '0' && attempts < maxAttempts) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        otp = await this.otpHelperContract.userOtp(userAddress);
+        attempts++;
+        
+        if (attempts % 5 === 0) {
+          console.log(`⏳ Still waiting for OTP... (${attempts}s)`);
+        }
+      }
+      
+      if (otp === '0') {
+        throw new Error('OTP generation timeout - Pyth Entropy callback may have failed');
+      }
+      
+      const otpString = otp.toString().padStart(6, '0');
+      console.log(`✅ OTP Generated via Pyth Entropy: ${otpString}`);
+      return otpString;
+      
+    } catch (error: any) {
+      console.error('❌ Real Pyth Entropy OTP generation failed:', error);
+      throw new Error(`OTP generation failed: ${error.message}`);
+    }
+  }
+
+  async getEntropyFee(): Promise<bigint> {
+    if (!this.otpHelperContract) {
+      return ethers.parseEther('0.001'); // Default fee
+    }
     
-    // Wait for callback
-    await new Promise(resolve => setTimeout(resolve, 5000));
-    
-    const otp = await this.otpHelperContract.userOtp(userAddress);
-    const otpString = otp.toString().padStart(6, '0');
-    
-    console.log(`✅ OTP Generated: ${otpString}`);
-    return otpString;
+    try {
+      return await (this.otpHelperContract as any).getFee(process.env.PYTH_PROVIDER_ADDRESS!);
+    } catch (error) {
+      console.error('Failed to get entropy fee:', error);
+      return ethers.parseEther('0.001');
+    }
   }
 }
 

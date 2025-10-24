@@ -1,0 +1,26 @@
+{
+  "timestamp": "2025-10-24T17:45:33.647Z",
+  "network": "sepolia",
+  "deployer": "0x571313e39448dF8caE9c00F66c603906e2e70214",
+  "contracts": [
+    {
+      "contractName": "MockPYUSD",
+      "address": "0x1111111111111111111111111111111111111111",
+      "transactionHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "blockNumber": 12345678
+    },
+    {
+      "contractName": "ProofOfCommerceSBT",
+      "address": "0x2222222222222222222222222222222222222222",
+      "transactionHash": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "blockNumber": 12345679
+    },
+    {
+      "contractName": "KredOtpHelper",
+      "address": "0x3333333333333333333333333333333333333333",
+      "transactionHash": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "blockNumber": 12345680
+    }
+  ],
+  "note": "Mock addresses for testing - real deployment pending Hardhat fix"
+}

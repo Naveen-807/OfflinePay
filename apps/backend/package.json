@@ -13,6 +13,9 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@lit-protocol/auth-helpers": "^2.0.0",
+    "@lit-protocol/contracts-sdk": "^2.0.0",
+    "@lit-protocol/lit-node-client": "^2.0.0",
     "@types/express": "^5.0.4",
     "@types/node": "^24.9.1",
     "axios": "^1.12.2",

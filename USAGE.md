@@ -2,12 +2,25 @@
 
 ## 🚀 Quick Start
 
-### Option 1: Automated Setup (Recommended)
+### Option 1: Full Implementation Setup (Recommended)
+```bash
+# Make scripts executable
+chmod +x setup-full.sh start-full.sh stop-full.sh
+
+# Run complete setup with all integrations
+./setup-full.sh
+
+# Configure your .env files with real values
+# Then start all services
+./start-full.sh
+```
+
+### Option 2: Legacy Setup (Basic)
 ```bash
 # Make scripts executable
 chmod +x setup.sh start.sh
 
-# Run complete setup
+# Run basic setup
 ./setup.sh
 
 # Start all services
@@ -82,10 +95,25 @@ python3 agent.py
 
 ## 🧪 Testing
 
+### Run Integration Tests
+```bash
+cd scripts
+npm run integration
+```
+
 ### Run Demo Flow
 ```bash
 cd scripts
 npm run demo
+```
+
+### Test Vincent AI Abilities
+```bash
+# Test payment recommendations
+curl http://localhost:3000/vincent/payment-recommendations/0x1234567890123456789012345678901234567890
+
+# Test loan eligibility
+curl http://localhost:3000/vincent/loan-eligibility/0x1234567890123456789012345678901234567890
 ```
 
 ### Test Contracts

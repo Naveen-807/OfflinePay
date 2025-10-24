@@ -5,12 +5,35 @@
   "main": "demo.ts",
   "scripts": {
     "demo": "ts-node demo.ts",
-    "test": "ts-node test.ts"
+    "test": "ts-node test.ts",
+    "integration": "ts-node integration-test.ts",
+    "deploy-pkp": "ts-node deploy-pkp-wallet.ts",
+    "simple-pkp": "ts-node simple-pkp-deploy.ts",
+    "real-pkp": "ts-node real-pkp-deploy.ts",
+    "working-pkp": "ts-node working-pkp-deploy.ts",
+    "deploy-contracts": "ts-node deploy-contracts.ts",
+    "simple-deploy": "ts-node simple-deploy.ts",
+    "test-system": "ts-node test-complete-system.ts",
+    "real-deploy": "ts-node real-contract-deploy.ts",
+    "working-real-deploy": "ts-node working-real-deploy.ts",
+    "basic-deploy": "ts-node basic-deploy.ts",
+    "final-deploy": "ts-node final-real-deploy.ts",
+    "working-deploy": "ts-node working-deploy.ts",
+    "real-working-deploy": "ts-node real-working-deploy.ts",
+    "ultimate-deploy": "ts-node ultimate-deploy.ts",
+    "final-working-deploy": "ts-node final-working-deploy.ts",
+    "working-contract-deploy": "ts-node working-contract-deploy.ts",
+    "direct-deploy": "ts-node direct-deploy.ts",
+    "simple-working-deploy": "ts-node simple-working-deploy.ts",
+    "final-success-deploy": "ts-node final-success-deploy.ts"
   },
   "dependencies": {
     "axios": "^1.5.0",
     "dotenv": "^16.3.1",
-    "ethers": "^6.8.0"
+    "ethers": "^6.8.0",
+    "@lit-protocol/lit-node-client": "^3.1.0",
+    "@lit-protocol/contracts-sdk": "^3.1.0",
+    "@lit-protocol/constants": "^3.1.0"
   },
   "devDependencies": {
     "@types/node": "^20.8.0",
